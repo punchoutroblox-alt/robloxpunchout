@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Roblox game Early Access Reservations registered by users",
+      "type": "object",
+      "properties": {
+        "robloxNickname": {
+          "type": "string",
+          "description": "User's Roblox Username"
+        },
+        "discordNickname": {
+          "type": "string",
+          "description": "User's Discord Username"
+        },
+        "emailAddress": {
+          "type": "string",
+          "description": "Contact email address"
+        },
+        "additionalMemo": {
+          "type": "string",
+          "description": "Optional notes or comments from the user"
+        },
+        "googleEmail": {
+          "type": "string",
+          "description": "Authenticated Google account email"
+        },
+        "googleName": {
+          "type": "string",
+          "description": "Authenticated Google account displayName"
+        },
+        "googlePhoto": {
+          "type": "string",
+          "description": "Authenticated Google account photoURL"
+        },
+        "reservedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of registration"
+        }
+      },
+      "required": [
+        "robloxNickname",
+        "discordNickname",
+        "emailAddress",
+        "googleEmail",
+        "reservedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Collection of pre-registration and early access reservations"
+    }
+  }
+}

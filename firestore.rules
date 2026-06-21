@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety net catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (request.auth.token.email == "punchout.roblox@gmail.com");
+    }
+
+    function isValidReservation(data) {
+      return data.keys().hasAll(['robloxNickname', 'discordNickname', 'emailAddress', 'additionalMemo', 'googleEmail', 'googleName', 'googlePhoto', 'reservedAt'])
+          && data.keys().size() == 8
+          && data.robloxNickname is string && data.robloxNickname.size() <= 150
+          && data.discordNickname is string && data.discordNickname.size() <= 150
+          && data.emailAddress is string && data.emailAddress.size() <= 200
+          && data.additionalMemo is string && data.additionalMemo.size() <= 1000
+          && data.googleEmail is string && data.googleEmail.size() <= 200
+          && data.googleEmail == request.auth.token.email
+          && data.googleName is string && data.googleName.size() <= 200
+          && data.googlePhoto is string && data.googlePhoto.size() <= 1000
+          && data.reservedAt is string && data.reservedAt.size() <= 100;
+    }
+
+    function isValidSubscriber(data) {
+      return data.keys().hasAll(['emailAddress', 'subscribedAt', 'authEmail'])
+          && data.keys().size() == 3
+          && data.emailAddress is string && data.emailAddress.size() <= 200
+          && data.subscribedAt is string && data.subscribedAt.size() <= 100
+          && data.authEmail is string && data.authEmail.size() <= 200;
+    }
+
+    // Secure reservations path
+    match /reservations/{reservationId} {
+      allow create: if isSignedIn() && isValidReservation(incoming());
+      
+      // Allow general read and list queries for authentic users to view their own reservation,
+      // and allow the administrator to list all documents for management.
+      allow read, list: if isSignedIn() && (isAdmin() || resource.data.googleEmail == request.auth.token.email);
+    }
+
+    // Secure newsletter_subscribers path
+    match /newsletter_subscribers/{subscriberId} {
+      allow create: if isValidSubscriber(incoming());
+      allow read, list: if isAdmin();
+    }
+  }
+}

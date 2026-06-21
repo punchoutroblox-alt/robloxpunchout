@@ -1,0 +1,6 @@
+{
+  "name": "PUNCH OUT",
+  "description": "The official website and Early Access preservation system for PUNCH OUT, an intense multiplayer PvP fighting Roblox game coming in 2027.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
